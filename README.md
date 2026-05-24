@@ -1,161 +1,309 @@
-# Airbnb Clone - Hotel Booking Backend
+# Airbnb Backend System
 
-## Overview
+## Scalable Hotel Booking Backend using Spring Boot, PostgreSQL, JWT & Stripe
 
-This project is a backend application inspired by real-world hotel booking platforms like Airbnb.
+A production-grade backend system inspired by Airbnb, designed to simulate real-world hotel booking workflows with:
 
-The primary goal of this project was not just to build REST APIs, but to understand how modern booking systems work internally and how real-world business requirements are implemented in production-grade backend applications.
+- Secure Authentication & Authorization
+- Hotel & Room Management
+- Dynamic Pricing Engine
+- Inventory Management
+- Booking Lifecycle Management
+- Payment Processing
+- Stripe Checkout Integration
 
-Although the current system follows a monolithic architecture, the project focuses heavily on practical backend engineering concepts such as authentication, authorization, dynamic pricing, concurrency handling, inventory management, and payment integration.
-
----
-
-## Features
-
-### User Authentication & Authorization
-- Secure login/signup functionality
-- Token-based authentication
-- Protected APIs using Spring Security
-
-### Role-Based Access Control (RBAC)
-- Implemented role-based authorization
-- Different access levels for users and admins
-- Protected endpoints based on roles and permissions
-
-### Dynamic Pricing System
-- Implemented dynamic pricing logic similar to real hotel booking platforms
-- Pricing changes based on booking conditions and availability
-
-### Stripe Payment Gateway Integration
-- Integrated Stripe for secure online payments
-- Implemented payment processing workflow
-
-### Hotel & Room Management
-- Create and manage hotels and rooms
-- Room inventory handling
-
-### Booking Management
-- Room booking functionality
-- Booking validation and availability checks
-
-### Inventory Management
-- Date-wise room inventory tracking
-- Prevents overbooking scenarios
-
-### Pagination & Sorting
-- Implemented pagination for scalable data fetching
-- Added sorting support for optimized API responses
-
-### Optimistic Locking
-- Implemented optimistic locking to handle concurrent booking operations
-- Prevented inconsistent inventory updates during parallel requests
-
-### Exception Handling & Validation
-- Implemented global exception handling
-- Added request validation with meaningful error responses
-- Proper HTTP status code handling
-
-### DTO-Based Architecture
-- Used DTOs for request and response abstraction
-- Improved API structure and reduced entity exposure
-
-### Transaction Management
-- Used transactional operations for booking and payment consistency
-
-### Layered Architecture
-- Structured application using Controller, Service, and Repository layers
-- Maintained separation of concerns and clean architecture principles
+This project demonstrates **enterprise backend architecture**, **business workflow orchestration**, and **strategy-driven pricing optimization**.
 
 ---
 
-## Application Flow
+# System Architecture
 
-User → Authentication → Hotel Search → Room Selection → Inventory Validation → Dynamic Pricing → Stripe Payment → Booking Confirmation
+```mermaid
+flowchart TB
+
+    Client([Client Applications])
+
+    Controllers[[REST Controllers]]
+
+    subgraph Business Layer
+        Auth[Authentication Service]
+        User[User Service]
+        Hotel[Hotel Service]
+        Room[Room Service]
+        Inventory[Inventory Service]
+        Booking[Booking Service]
+        Checkout[Checkout Service]
+        Pricing[Dynamic Pricing Engine]
+    end
+
+    subgraph Persistence Layer
+        PostgreSQL[(PostgreSQL)]
+    end
+
+    Stripe{{Stripe Payment Gateway}}
+
+    Client --> Controllers
+
+    Controllers --> Auth
+    Controllers --> User
+    Controllers --> Hotel
+    Controllers --> Room
+    Controllers --> Inventory
+    Controllers --> Booking
+    Controllers --> Checkout
+
+    Booking --> Pricing
+    Inventory --> Pricing
+
+    Checkout --> Stripe
+
+    Auth --> PostgreSQL
+    User --> PostgreSQL
+    Hotel --> PostgreSQL
+    Room --> PostgreSQL
+    Inventory --> PostgreSQL
+    Booking --> PostgreSQL
+```
 
 ---
 
-## Key Backend Concepts Implemented
+# Core Modules
 
-- Authentication & Authorization
-- RBAC
-- Dynamic Pricing
-- Concurrency Handling
-- Optimistic Locking
-- Transaction Management
-- Pagination & Sorting
-- Inventory Consistency
-- Payment Integration
-- Exception Handling
-- Layered Architecture
+## Authentication Module
+
+Handles secure user access.
+
+### Features
+
+- User Signup
+- User Login
+- JWT Token Generation
+- Role-Based Access Control
+- Password Encryption
 
 ---
 
-## Tech Stack
+## User Module
 
-### Backend
-- Java
+Manages:
+
+- User Profiles
+- Profile Updates
+- Access Control
+
+---
+
+## Hotel Management Module
+
+Handles hotel administration.
+
+### Features
+
+- Hotel Creation
+- Hotel Updates
+- Hotel Information Management
+- Hotel Ownership Controls
+
+---
+
+## Room Management Module
+
+Responsible for room lifecycle.
+
+### Features
+
+- Room Creation
+- Room Updates
+- Capacity Management
+- Pricing Assignment
+
+---
+
+## Inventory Management Module
+
+Tracks room availability.
+
+### Features
+
+- Daily Inventory Updates
+- Availability Tracking
+- Reservation Blocking
+- Availability Validation
+
+---
+
+## Booking Module
+
+Implements reservation lifecycle.
+
+### Features
+
+- Booking Creation
+- Reservation Validation
+- Guest Mapping
+- Booking Status Management
+
+---
+
+## Checkout Module
+
+Handles payment workflow.
+
+Integrated with:
+
+**Stripe**
+
+### Features
+
+- Payment Session Creation
+- Checkout Validation
+- Webhook Processing
+- Payment Confirmation
+
+---
+
+## Dynamic Pricing Engine
+
+Implements **Strategy Design Pattern** for pricing optimization.
+
+Pricing strategies include:
+
+- Base Pricing Strategy
+- Occupancy Pricing Strategy
+- Surge Pricing Strategy
+- Holiday Pricing Strategy
+- Urgency Pricing Strategy
+
+Final room pricing is dynamically calculated based on:
+
+- Occupancy
+- Demand
+- Booking Urgency
+- Seasonal Conditions
+
+---
+
+# Technology Stack
+
+## Backend
+- Java 21
 - Spring Boot
 - Spring Security
-- Hibernate / JPA
-- Maven
+- Spring Data JPA
 
-### Database
+## Database
 - PostgreSQL
 
-### Payment Integration
-- Stripe Payment Gateway
+## Security
+- JWT Authentication
+- BCrypt Password Encryption
 
-### Tools & Platforms
-- Git
-- GitHub
-- Postman
-
----
-
-## What I Learned
-
-Through this project, I gained practical experience in:
-
-- Designing backend architecture
-- Real-world booking workflows
-- Authentication & authorization
-- Role-Based Access Control (RBAC)
-- Payment gateway integration
-- Database relationships and ORM mapping
-- Inventory and booking management
-- Writing production-style REST APIs
-- Concurrency handling using optimistic locking
-- Pagination and scalable data fetching
-- Structuring layered backend applications
-- Understanding how large-scale booking systems work conceptually
-
-This project helped me bridge the gap between theoretical knowledge and practical backend development.
+## Payment Integration
+- Stripe API
 
 ---
 
-## Future Improvements
+# Design Patterns Implemented
 
-Some improvements planned for future versions,
+## Strategy Pattern
+Used for:
 
-- Migration to Microservices Architecture
-- Docker & Kubernetes Deployment
+**Dynamic Pricing Calculation**
+
+---
+
+## Layered Architecture
+Application is organized into:
+
+- Controller Layer
+- Service Layer
+- Repository Layer
+- Persistence Layer
+
+---
+
+# Booking Flow
+
+```text
+User Search
+   ↓
+Room Availability Validation
+   ↓
+Dynamic Price Calculation
+   ↓
+Booking Creation
+   ↓
+Stripe Checkout
+   ↓
+Payment Confirmation
+   ↓
+Booking Confirmation
+```
+
+---
+
+# Security Architecture
+
+Authentication flow:
+
+```text
+Login Request
+   ↓
+Credential Validation
+   ↓
+JWT Generation
+   ↓
+Protected API Access
+```
+
+---
+
+# Key Engineering Concepts
+
+- Enterprise Backend Design
+- Strategy Pattern
+- Payment Gateway Integration
+- Booking Workflow Orchestration
+- Inventory Synchronization
+- Global Exception Handling
+- Secure Authentication
+
+---
+
+# Local Setup
+
+Configure:
+
+`application-local.properties`
+
+Add:
+
+- PostgreSQL Credentials
+- JWT Secret
+- Stripe Secret Key
+- Stripe Webhook Secret
+
+Run:
+
+```bash
+mvn spring-boot:run
+```
+
+---
+
+# Future Enhancements
+
 - Redis Caching
-- Kafka-based Asynchronous Communication
-- AWS Deployment
-- Email Notifications
-- API Gateway & Service Discovery
-- Centralized Logging & Monitoring
-- CI/CD Pipeline Integration
+- Notification Service
+- Booking Cancellation Workflow
+- Docker Deployment
+- Microservices Migration
 
 ---
 
-## Project Status
+# Author
 
-This project is actively being improved as I continue learning advanced backend and distributed systems concepts.
+**Ashutosh Sharma**
 
----
-
-## Author
-
-Ashutosh Sharma  
-Backend Engineer | Java & Spring Boot Developer
+Java Backend Engineer  
+Spring Boot • Distributed Systems • System Design
