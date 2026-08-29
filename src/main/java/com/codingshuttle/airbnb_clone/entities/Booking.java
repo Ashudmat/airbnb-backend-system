@@ -1,6 +1,7 @@
 package com.codingshuttle.airbnb_clone.entities;
 
 import com.codingshuttle.airbnb_clone.enums.BookingStatus;
+import com.codingshuttle.airbnb_clone.enums.RefundStatus;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
@@ -66,4 +67,12 @@ public class Booking {
 
     @Column(unique = true)
     private String paymentSessionId;
+
+    @Enumerated(EnumType.STRING)
+    private RefundStatus refundStatus;
+
+    @Column(unique = true)
+    private String refundId;
+
+    private LocalDateTime refundedAt;
 }

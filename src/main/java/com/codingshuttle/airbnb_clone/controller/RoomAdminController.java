@@ -18,7 +18,6 @@ import java.util.List;
 public class RoomAdminController {
 
     private final RoomService roomService;
-    private final RoomRepository roomRepository;
 
     @PostMapping
     public ResponseEntity<RoomDto> createNewRoom(@PathVariable Long hotelId, @RequestBody RoomDto roomDto) {
@@ -38,13 +37,12 @@ public class RoomAdminController {
 
     @DeleteMapping("/{roomId}")
     public ResponseEntity<Void> deleteRoomById(@PathVariable Long hotelId, @PathVariable Long roomId) {
-        roomService.deleteRoomById(roomId);
+        roomService.deleteRoomById(hotelId, roomId);
         return new ResponseEntity<>(HttpStatus.NO_CONTENT);
     }
 
     @PutMapping("/{roomId}")
-    public ResponseEntity<RoomDto> updateRoomById(@PathVariable Long hotelId, @PathVariable Long roomId,
-                                                  @RequestBody RoomDto roomDto) {
+    public ResponseEntity<RoomDto> updateRoomById(@PathVariable Long hotelId, @PathVariable Long roomId, @RequestBody RoomDto roomDto) {
         return ResponseEntity.ok(roomService.updateRoomById(hotelId,roomId,roomDto));
     }
 }

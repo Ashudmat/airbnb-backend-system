@@ -37,8 +37,11 @@ public class User implements UserDetails {
     @ElementCollection(fetch = FetchType.EAGER) //This is gonna create another table named as roles
     private Set<Role> roles;
 
+    @Column(nullable = false)
+    @Enumerated(EnumType.STRING)
     private Gender gender;
 
+    @Column(nullable = false)
     private LocalDate dateOfBirth;
 
     @Override

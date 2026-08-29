@@ -3,6 +3,8 @@ package com.codingshuttle.airbnb_clone.service.impl;
 import com.codingshuttle.airbnb_clone.dtos.*;
 import com.codingshuttle.airbnb_clone.entities.*;
 import com.codingshuttle.airbnb_clone.enums.BookingStatus;
+import com.codingshuttle.airbnb_clone.enums.RefundStatus;
+import com.codingshuttle.airbnb_clone.enums.Role;
 import com.codingshuttle.airbnb_clone.exceptions.ResourceNotFoundException;
 import com.codingshuttle.airbnb_clone.repository.BookingRepository;
 import com.codingshuttle.airbnb_clone.repository.HotelRepository;
@@ -80,7 +82,7 @@ public class BookingServiceImpl implements BookingService {
                 .reduce(BigDecimal.ZERO, BigDecimal::add)
                 .multiply(BigDecimal.valueOf(bookingDtoRequest.getRoomsCount()));
 
-        //Reserve the room and update he reservedCount
+        //Reserve the room and update the reservedCount
         for (Inventory inventory : inventoryList) {
             inventory.setReservedCount(inventory.getReservedCount() + bookingDtoRequest.getRoomsCount());
         }
@@ -97,6 +99,7 @@ public class BookingServiceImpl implements BookingService {
                 .amount(totalAmount)
                 .user(user)
                 .status(BookingStatus.RESERVED)
+                .refundStatus(RefundStatus.NOT_APPLICABLE)
                 .build();
 
         booking = bookingRepository.save(booking);
@@ -206,7 +209,7 @@ public class BookingServiceImpl implements BookingService {
 
         User user = getCurrentUser();
 
-        if(!user.equals(booking.getUser())){
+        if(!user.getId().equals(booking.getUser().getId())){
             throw new AccessDeniedException("Booking does not belong to this user with ID: " + bookingId);
         }
         if(hasBookingExpired(booking)){
@@ -214,6 +217,9 @@ public class BookingServiceImpl implements BookingService {
         }
         if(!BookingStatus.CONFIRMED.equals(booking.getStatus())){
             throw new RuntimeException("Only confirmed booking can be cancelled");
+        }
+        if (RefundStatus.REFUNDED.equals(booking.getRefundStatus())) {
+            throw new RuntimeException("Booking has already been refunded");
         }
 
         inventoryRepository.findAndLockReservedInventory(booking.getRoom().getId(),
@@ -223,15 +229,27 @@ public class BookingServiceImpl implements BookingService {
                 ,booking.getCheckInDate(), booking.getCheckOutDate(),booking.getRoomsCount());
 
         booking.setStatus(BookingStatus.CANCELLED);
+        booking.setRefundStatus(RefundStatus.PENDING);
         bookingRepository.save(booking);
 
         //handle refund
-        Session session = Session.retrieve(booking.getPaymentSessionId());
-        RefundCreateParams refundCreateParams = RefundCreateParams.builder()
-                .setPaymentIntent(session.getPaymentIntent())
-                .build();
-        Refund.create(refundCreateParams);
+        try {
+            Session session = Session.retrieve(booking.getPaymentSessionId());
+            RefundCreateParams refundCreateParams =
+                    RefundCreateParams.builder()
+                            .setPaymentIntent(session.getPaymentIntent())
+                            .build();
+            Refund refund = Refund.create(refundCreateParams);
+            booking.setRefundId(refund.getId());
+            booking.setRefundStatus(RefundStatus.REFUNDED);
+            booking.setRefundedAt(LocalDateTime.now());
+            bookingRepository.save(booking);
 
+        } catch (StripeException e) {
+            booking.setRefundStatus(RefundStatus.FAILED);
+            bookingRepository.save(booking);
+            throw e;
+        }
     }
 
     @Override
@@ -242,7 +260,7 @@ public class BookingServiceImpl implements BookingService {
 
         User user = getCurrentUser();
 
-        if(!user.equals(hotel.getOwner())){
+        if(!user.getRoles().contains(Role.ADMIN) && !user.equals(hotel.getOwner())){
             throw new AccessDeniedException("Booking does not belong to this user with ID: " + hotelId);
         }
 
@@ -260,7 +278,7 @@ public class BookingServiceImpl implements BookingService {
 
         User user = getCurrentUser();
 
-        if(!user.equals(hotel.getOwner())){
+        if(!user.getRoles().contains(Role.ADMIN) && !user.equals(hotel.getOwner())){
             throw new AccessDeniedException("Booking does not belong to this user with ID: " + hotelId);
         }
         LocalDateTime startDateTime = startDate.atTime(LocalTime.MIN);

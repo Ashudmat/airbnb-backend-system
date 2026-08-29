@@ -9,8 +9,6 @@ import java.math.BigDecimal;
 public class RoomDto {
     private Long id;
 
-    private Long hotelId;
-
     private String type;
 
     private BigDecimal basePrice;
@@ -23,3 +21,4 @@ public class RoomDto {
 
     private Integer totalCount;
 }
+

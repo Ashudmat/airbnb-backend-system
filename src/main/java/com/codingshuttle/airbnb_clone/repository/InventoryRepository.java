@@ -71,14 +71,14 @@ public interface InventoryRepository extends JpaRepository<Inventory, Long> {
     SET i.bookedCount = i.bookedCount - :roomsCount
     WHERE i.room.id = :roomId
     AND i.date BETWEEN :startDate AND :endDate
-    AND (i.totalCount - i.bookedCount) >= :roomsCount
+    AND i.bookedCount >= :roomsCount
     AND i.closed = false
     """)
     void cancelBooking(
-            @Param(("roomId")) Long roomId,
-            @Param("startDate")LocalDate startDate,
-            @Param("endDate")LocalDate endDate,
-            @Param("roomsCount")Integer roomsCount
+            @Param("roomId") Long roomId,
+            @Param("startDate") LocalDate startDate,
+            @Param("endDate") LocalDate endDate,
+            @Param("roomsCount") Integer roomsCount
     );
 
 
@@ -95,11 +95,11 @@ public interface InventoryRepository extends JpaRepository<Inventory, Long> {
     WHERE i.room.id = :roomId
     AND i.date BETWEEN :startDate AND :endDate
     """)
-    void updateInventory(@Param(("roomId")) Long roomId,
-                         @Param("startDate")LocalDate startDate,
-                         @Param("endDate")LocalDate endDate,
-                         @Param("roomsCount")boolean closed,
-                         @Param("surgeFactor") BigDecimal surgeFactor
+    void updateInventory(@Param("roomId") Long roomId,
+                                    @Param("startDate") LocalDate startDate,
+                                    @Param("endDate") LocalDate endDate,
+                                    @Param("closed") boolean closed,
+                                    @Param("surgeFactor") BigDecimal surgeFactor
     );
 
     @Query("""
@@ -109,6 +109,6 @@ public interface InventoryRepository extends JpaRepository<Inventory, Long> {
     AND i.date BETWEEN :startDate AND :endDate
     """)
     @Lock(LockModeType.PESSIMISTIC_WRITE)
-    void getInventoryAndLockBeforeUpdate(Long roomId, LocalDate startDate, LocalDate endDate);
+    List<Inventory> getInventoryAndLockBeforeUpdate(Long roomId, LocalDate startDate, LocalDate endDate);
 }
 

@@ -22,7 +22,7 @@ import java.time.LocalDateTime;
 public class Inventory {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY)
@@ -52,11 +52,11 @@ public class Inventory {
     @UpdateTimestamp
     private LocalDateTime updatedAt;
 
-    @Column(nullable = false,precision = 10,scale = 2)
+    @Column(nullable = false,precision = 5,scale = 2)
     private BigDecimal surgeFactor;
 
     @Column(nullable = false,precision = 10,scale = 2)
-    private BigDecimal price;
+    private BigDecimal price; //base price * surge factor = price
 
     @Column(nullable = false)
     private String city;
